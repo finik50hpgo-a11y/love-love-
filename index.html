@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Моему крольчонку ❤️</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 100%; height: 100%; min-height: 100dvh; background: #16040d; overflow-x: hidden; font-family: 'Courier New', monospace; color: #fff; }
+  body { display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 52px 14px 18px; }
+  #matrix { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; }
+  .love-timer { position: fixed; top: max(10px, env(safe-area-inset-top)); right: 12px; z-index: 5; background: rgba(34, 8, 22, 0.9); border: 1px solid #ff4d94; border-radius: 12px; padding: 6px 10px; text-align: right; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); box-shadow: 0 0 12px rgba(255, 77, 148, 0.45); }
+  .timer-label { font-size: 0.62rem; color: #ff80b3; text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 2px; }
+  .timer-value { font-size: 0.78rem; font-weight: bold; color: #ffe6f0; white-space: nowrap; text-shadow: 0 0 6px rgba(255, 77, 148, 0.8); }
+  .wrap { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; width: 100%; max-width: 400px; }
+  #heart { width: min(230px, 56vw); height: min(205px, 50vw); margin-bottom: 10px; filter: drop-shadow(0 0 18px rgba(255, 64, 145, 0.95)); }
+  .box { position: relative; width: calc(100% - 16px); background: rgba(34, 8, 22, 0.88); border-radius: 28px; padding: 26px 22px; text-align: center; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); box-shadow: 0 0 24px rgba(255, 77, 148, 0.45); }
+  #daisy { position: absolute; top: -18px; left: -18px; width: calc(100% + 36px); height: calc(100% + 36px); pointer-events: none; filter: drop-shadow(0 0 5px rgba(255, 77, 148, 0.9)); }
+  .title { font-size: 1.1rem; color: #ff70ad; text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 10px; text-shadow: 0 0 10px rgba(255, 77, 148, 0.9); }
+  .text { font-size: 0.85rem; line-height: 1.48; color: #ffe6f0; word-wrap: break-word; max-height: 46dvh; overflow-y: auto; padding-right: 2px; }
+  .text::-webkit-scrollbar { width: 3px; }
+  .text::-webkit-scrollbar-thumb { background: rgba(255, 77, 148, 0.5); border-radius: 3px; }
+  .cur { display: inline-block; width: 7px; height: 14px; background: #ff4d94; vertical-align: middle; animation: blink 0.9s infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+</style>
+</head>
+<body>
+<canvas id="matrix"></canvas>
+<div class="love-timer"><div class="timer-label">Мы вместе ♥</div><div class="timer-value" id="timer">0д 00ч 00м 00с</div></div>
+<div class="wrap">
+  <canvas id="heart"></canvas>
+  <div class="box" id="box">
+    <canvas id="daisy"></canvas>
+    <div class="title">Моему крольчонку ❤️</div>
+    <div class="text"><span id="typed"></span><span class="cur"></span></div>
+  </div>
+</div>
+<script>
+  const startDate = new Date("2026-07-31T20:30:00");
+  function updateTimer() {
+    const diff = Math.max(0, new Date() - startDate);
+    const d = Math.floor(diff / 86400000), h = String(Math.floor((diff / 3600000) % 24)).padStart(2, '0'), m = String(Math.floor((diff / 60000) % 60)).padStart(2, '0'), s = String(Math.floor((diff / 1000) % 60)).padStart(2, '0');
+    document.getElementById('timer').textContent = `${d}д ${h}ч ${m}м ${s}с`;
+  }
+  updateTimer(); setInterval(updateTimer, 1000);
+
+  const msg = "Ты — смысл моей жизни. Я очень тебя люблю!\n\nЯ буду рядом сегодня, завтра и всегда — до самого конца. Ты лучшее, что со мной случалось, и я ни на секунду не пожалел, что встретил тебя. Ты именно та, о ком я всегда мечтал — с тобой сбылись многие мои желания.\n\nЯ никогда не забуду твою улыбку, твой смех, твой голос и глаза, которые невероятно красиво переливаются янтарём на солнце. Я хочу быть с тобой всю жизнь — держать за руку и делать тебя счастливой каждый день.";
+  let idx = 0; const el = document.getElementById("typed");
+  function type() { if (idx < msg.length) { el.innerHTML += msg[idx] === '\n' ? '<br>' : msg[idx]; idx++; setTimeout(type, 35); } }
+  setTimeout(type, 400);
+  const mc = document.getElementById('matrix'), mctx = mc.getContext('2d');
+  const noise = '01アイウエオカキクケコサシスセソ';
+  const secretPhrase = 'Я ТЕБЯ ♥ ЛЮБЛЮ';
+  let drops = [], colMode = [], colOffset = [];
+  const pinks = ['#ff1a75', '#ff4d94', '#ff80b3'];
+
+  function resizeM() {
+    mc.width = innerWidth; mc.height = innerHeight;
+    const cols = Math.ceil(mc.width / 15);
+    drops = Array(cols).fill(1).map(() => Math.floor(Math.random() * (mc.height / 15)));
+    colMode = Array(cols).fill(0).map((_, i) => i % 2 === 0);
+    colOffset = Array(cols).fill(0).map(() => Math.floor(Math.random() * 10));
+  }
+  resizeM(); addEventListener('resize', resizeM);
+
+  setInterval(() => {
+    mctx.fillStyle = 'rgba(22, 4, 13, 0.11)'; mctx.fillRect(0, 0, mc.width, mc.height);
+    for (let i = 0; i < drops.length; i++) {
+      const px = i * 15, py = drops[i] * 15;
+      const step = drops[i] + colOffset[i];
+      const cyclePos = step % 22;
+
+      if (colMode[i] && cyclePos < secretPhrase.length && secretPhrase[cyclePos] !== ' ') {
+        mctx.font = 'bold 14px monospace';
+        mctx.fillStyle = '#fff0f7';
+        mctx.shadowColor = '#ff1a75';
+        mctx.shadowBlur = 7;
+        mctx.fillText(secretPhrase[cyclePos], px, py);
+        mctx.shadowBlur = 0;
+      } else {
+        mctx.font = '14px monospace';
+        mctx.fillStyle = pinks[Math.floor(Math.random() * pinks.length)];
+        mctx.fillText(noise[Math.floor(Math.random() * noise.length)], px, py);
+      }
+
+      if (py > mc.height && Math.random() > 0.975) {
+        drops[i] = 0;
+        colOffset[i] = Math.floor(Math.random() * 8);
+      }
+      drops[i]++;
+    }
+  }, 55);
+
+  const hc = document.getElementById('heart'), hctx = hc.getContext('2d');
+  hc.width = 460; hc.height = 410;
+  const pts = [];
+  for (let i = 0; i < 520; i++) {
+    const t = Math.random() * 6.283, u = (Math.random() - 0.5) * 2, s = 1 - Math.abs(u) * 0.4;
+    pts.push({ x: 16 * Math.pow(Math.sin(t), 3) * s, y: -(13 * Math.cos(t) - 5 * Math.cos(2*t) - 2 * Math.cos(3*t) - Math.cos(4*t)) * s, z: u * 6 });
+  }
+  let ang = 0, pls = 0;
+  function animHeart() {
+    hctx.clearRect(0, 0, 460, 410); ang += 0.025; pls += 0.06;
+    const beat = 1 + Math.sin(pls) * 0.06;
+    pts.forEach(p => {
+      const rx = p.x * Math.cos(ang) - p.z * Math.sin(ang), rz = p.x * Math.sin(ang) + p.z * Math.cos(ang), sc = 35 / (35 + rz);
+      hctx.beginPath(); hctx.arc(230 + rx * 9.6 * sc * beat, 200 + p.y * 9.6 * sc * beat, Math.max(1.4, 2.8 * sc), 0, 6.28);
+      hctx.fillStyle = `rgba(255, 105, 180, ${Math.max(0.25, Math.min(1, (rz + 8) / 14))})`; hctx.fill();
+    });
+    requestAnimationFrame(animHeart);
+  }
+  animHeart();
+
+  const dc = document.getElementById('daisy'), dctx = dc.getContext('2d');
+  let dTime = 0, frameCount = 0, glyphCache = [];
+  const daisyChars = '01♥LOVEアイウエオカキクケコ';
+  function drawAsciiDaisy(x, y, rot, seed) {
+    dctx.save(); dctx.translate(x, y); dctx.rotate(rot); dctx.textAlign = 'center'; dctx.textBaseline = 'middle'; dctx.font = 'bold 6.5px monospace';
+    for (let i = 0; i < 8; i++) {
+      const a = 0.7854 * i;
+      dctx.fillStyle = '#ff80b3'; dctx.fillText(glyphCache[(seed + i * 2) % 64] || '1', Math.cos(a) * 5.8, Math.sin(a) * 5.8);
+      dctx.fillStyle = '#ffb3d1'; dctx.fillText(glyphCache[(seed + i * 2 + 1) % 64] || '0', Math.cos(a) * 10.2, Math.sin(a) * 10.2);
+    }
+    dctx.font = 'bold 7.5px monospace'; dctx.fillStyle = '#ff1a75'; dctx.fillText('♥', 0, 0); dctx.restore();
+  }
+  function getRoundedPts(x, y, w, h, r, sp) {
+    const res = [], sw = Math.max(0, w - 2*r), sh = Math.max(0, h - 2*r), al = 1.5708 * r;
+    const tot = 2*sw + 2*sh + 4*al, cnt = Math.max(12, Math.round(tot / sp)), st = tot / cnt;
+    for (let i = 0; i < cnt; i++) {
+      let d = i * st;
+      if (d < sw) { res.push({ x: x + r + d, y }); continue; } d -= sw;
+      if (d < al) { const a = -1.5708 + d/r; res.push({ x: x+w-r+Math.cos(a)*r, y: y+r+Math.sin(a)*r }); continue; } d -= al;
+      if (d < sh) { res.push({ x: x + w, y: y + r + d }); continue; } d -= sh;
+      if (d < al) { const a = d/r; res.push({ x: x+w-r+Math.cos(a)*r, y: y+h-r+Math.sin(a)*r }); continue; } d -= al;
+      if (d < sw) { res.push({ x: x + w - r - d, y: y + h }); continue; } d -= sw;
+      if (d < al) { const a = 1.5708 + d/r; res.push({ x: x+r+Math.cos(a)*r, y: y+h-r+Math.sin(a)*r }); continue; } d -= al;
+      if (d < sh) { res.push({ x, y: y + h - r - d }); continue; } d -= sh;
+      const a = 3.1416 + d/r; res.push({ x: x+r+Math.cos(a)*r, y: y+r+Math.sin(a)*r });
+    }
+    return res;
+  }
+  function animDaisy() {
+    const box = document.getElementById('box'), dpr = Math.min(devicePixelRatio || 1, 2), lw = box.offsetWidth + 36, lh = box.offsetHeight + 36;
+    if (dc.width !== Math.round(lw * dpr) || dc.height !== Math.round(lh * dpr)) { dc.width = Math.round(lw * dpr); dc.height = Math.round(lh * dpr); }
+    dctx.setTransform(dpr, 0, 0, dpr, 0, 0); dctx.clearRect(0, 0, lw, lh);
+    if (frameCount++ % 12 === 0 || !glyphCache.length) glyphCache = Array.from({ length: 64 }, () => daisyChars[Math.floor(Math.random() * daisyChars.length)]);
+    dTime += 0.025;
+    getRoundedPts(18, 18, lw - 36, lh - 36, 28, 28).forEach((pt, n) => drawAsciiDaisy(pt.x, pt.y, Math.sin(dTime + n * 0.6) * 0.25, n * 3));
+    requestAnimationFrame(animDaisy);
+  }
+  animDaisy();
+</script>
+</body>
+</html>
